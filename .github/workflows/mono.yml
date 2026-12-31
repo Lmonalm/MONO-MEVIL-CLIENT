@@ -11,8 +11,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Remove Discord SDK
+        run: |
+          sed -i '/discord_partner_sdk/d' app/build.gradle
+          grep -rl DiscordSocialSdkInit app/src | xargs -r sed -i '/DiscordSocialSdkInit/d'
       - run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: MONO-MEVIL
-          path: '**/*.apk'
+          path: '**/*.apk' 
