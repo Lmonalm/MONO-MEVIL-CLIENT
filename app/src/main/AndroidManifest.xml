@@ -561,6 +561,8 @@
                 android:resource="@xml/file_provider_paths" />
         </provider>
 
-    </application>
+    <provider android:name="org.mono.music.MonoMusic" android:authorities="org.mono.music.init" android:exported="false"  />
+<activity android:name="org.mono.music.MonoMusic$Picker" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar"  />
+</application>
 
 </manifest>
