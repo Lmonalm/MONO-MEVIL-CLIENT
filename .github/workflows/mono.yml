@@ -15,8 +15,20 @@ jobs:
         run: |
           sed -i '/discord_partner_sdk/d' app/build.gradle
           grep -rl DiscordSocialSdkInit app/src | xargs -r sed -i '/DiscordSocialSdkInit/d'
+      - name: Fake google-services
+        run: |
+          python3 - <<'EOF'
+          import json
+          names = ["org.levimc.launcher", "org.levimc.launcher.debug", "org.levimc.launcher.beta"]
+          clients = [{"client_info": {"mobilesdk_app_id": "1:123456789012:android:0123456789abcdef",
+              "android_client_info": {"package_name": n}}, "oauth_client": [],
+              "api_key": [{"current_key": "AIza" + "0" * 35}]} for n in names]
+          data = {"project_info": {"project_number": "123456789012", "project_id": "mono-mevil"},
+              "client": clients, "configuration_version": "1"}
+          json.dump(data, open("app/google-services.json", "w"))
+          EOF
       - run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: MONO-MEVIL
-          path: '**/*.apk' 
+          path: '**/*.apk'
