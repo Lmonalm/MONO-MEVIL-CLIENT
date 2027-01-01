@@ -27,6 +27,46 @@ jobs:
               "client": clients, "configuration_version": "1"}
           json.dump(data, open("app/google-services.json", "w"))
           EOF
+      - name: MONO branding
+        run: |
+          python3 - <<'EOF'
+          import glob, re, shutil, os
+          logos = glob.glob("*.png") + glob.glob("*.jpg")
+          assert logos, "Upload the logo first"
+          logo = "mono_mevil_logo.png" if "mono_mevil_logo.png" in logos else logos[0]
+          res = "app/src/main/res"
+          os.makedirs(res + "/drawable-nodpi", exist_ok=True)
+          shutil.copy(logo, res + "/drawable-nodpi/mono_logo" + os.path.splitext(logo)[1])
+          p = "app/src/main/AndroidManifest.xml"
+          s = open(p).read()
+          s = re.sub(r'android:(icon|roundIcon)="[^"]*"', r'android:\1="@drawable/mono_logo"', s)
+          s = s.replace('android:label="@string/app_name"', 'android:label="MONO&amp;MEVIL"')
+          open(p, "w").write(s)
+          for f in glob.glob(res + "/values*/strings.xml"):
+              t = open(f).read()
+              t = re.sub(r'>[^<]*<', lambda m: re.sub(r'Levi ?Launcher', 'MONO&amp;MEVIL', m.group()), t)
+              open(f, "w").write(t)
+          EOF
+      - name: MONO purple
+        run: |
+          python3 - <<'EOF'
+          import glob, re
+          def paint(m):
+              n = m.group(2).lower()
+              c = m.group(3)
+              area = "background" in n or "surface" in n
+              if n.startswith("on") or "text" in n:
+                  if area: c = "#F2E9FF"
+              elif "background" in n: c = "#1E0636"
+              elif "surface" in n: c = "#2E0A52"
+              elif "primary" in n: c = "#8B3DDB"
+              if c != m.group(3): print(n, c)
+              return m.group(1) + c + m.group(4)
+          for f in glob.glob("app/src/main/res/values*/*.xml"):
+              t = open(f).read()
+              t = re.sub(r'(<color name="([^"]+)">)([^<]*)(</color>)', paint, t)
+              open(f, "w").write(t)
+          EOF
       - run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
