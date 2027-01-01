@@ -15,6 +15,15 @@ jobs:
         run: |
           sed -i '/discord_partner_sdk/d' app/build.gradle
           grep -rl DiscordSocialSdkInit app/src | xargs -r sed -i '/DiscordSocialSdkInit/d'
+      - name: Discord stub library
+        run: |
+          BIN=$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          DIR=app/src/main/jniLibs/arm64-v8a
+          $BIN/llvm-nm -D --undefined-only $DIR/libgxcore.so | awk '{print $NF}' | cut -d@ -f1 | grep -i discord | sort -u > syms.txt
+          wc -l syms.txt
+          test -s syms.txt
+          sed 's/.*/long &(void) { return 0; }/' syms.txt > stub.c
+          $BIN/aarch64-linux-android28-clang -shared -fPIC -Wl,-soname,libdiscord_partner_sdk.so stub.c -o $DIR/libdiscord_partner_sdk.so
       - name: Fake google-services
         run: |
           python3 - <<'EOF'
@@ -60,7 +69,6 @@ jobs:
               elif "background" in n: c = "#1E0636"
               elif "surface" in n: c = "#2E0A52"
               elif "primary" in n: c = "#8B3DDB"
-              if c != m.group(3): print(n, c)
               return m.group(1) + c + m.group(4)
           for f in glob.glob("app/src/main/res/values*/*.xml"):
               t = open(f).read()
