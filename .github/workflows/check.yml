@@ -5,11 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          lfs: true
       - run: |
-          echo "=== so files ==="
-          find . -name "*.so" -exec ls -l {} +
-          echo "=== gxcore ==="
-          grep -rnI gxcore . --exclude-dir=.git --exclude=check.yml | cut -c1-160 | head -60
+          ls -R e2e | head -40
+          echo "=== README ==="
+          sed -n '35,75p' e2e/README.md
+          echo "=== script ==="
+          grep -niE "discord|placeholder|stub" e2e/run_e2e.py | cut -c1-150 | head -50
