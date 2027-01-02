@@ -91,6 +91,7 @@ android {
     compileSdkVersion 36
     defaultConfig {
         applicationId "org.levimc.launcher"
+        applicationIdSuffix ".mevil"
         minSdkVersion 28
         targetSdkVersion 35
         versionCode getVersionCodeByTimestamp()
